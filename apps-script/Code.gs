@@ -44,8 +44,8 @@ const NEWS = {
 /* Mails: was nie als „braucht dich“ zählt */
 const MAIL = {
   suche: 'in:inbox newer_than:5d -category:promotions -category:social -category:forums -category:updates',
-  absender_weg: /(no-?reply|newsletter|notification|benachrichtigung|mailer-daemon|marketing|news@|service@.*shop)/i,
-  betreff_weg: /(newsletter|rabatt|angebot|sale\b|gutschein|willkommen|bewerte|bewertung|umfrage|dein code|ihr code|sicherheitscode|bestätigungscode|verifizierung|anmeldung bei|login|passwort zurücksetzen|versand|versendet|zugestellt|bestellbestätigung|ihre bestellung|deine bestellung|lieferung)/i,
+  absender_weg: /(no-?reply|newsletter|notification|benachrichtigung|mailer-daemon|marketing|news@|service@.*shop|\bdpd\b|\bdhl\b|hermes|\bgls\b|\bups\b|vinted|paket)/i,
+  betreff_weg: /(newsletter|rabatt|angebot|sale\b|gutschein|willkommen|bewerte|bewertung|umfrage|dein code|ihr code|sicherheitscode|bestätigungscode|verifizierung|anmeldung bei|login|passwort zurücksetzen|versand|versendet|zugestellt|bestellbestätigung|ihre bestellung|deine bestellung|lieferung|paket|sendung|zustell|abholbereit|ist unterwegs|ausgeliefert|tracking)/i,
   max: 6
 };
 
@@ -157,7 +157,8 @@ function training_(sportId, sheetId, heute, morgen) {
   const out = { heute: [], woche: null };
   const tag = fmt_(heute, 'yyyy-MM-dd');
   let plan = [];
-  if (sheetId) {
+  if (!sheetId) out.hinweis = 'TRI_SHEET_ID fehlt';
+  if (sheetId) try {
     const ss = SpreadsheetApp.openById(sheetId);
     const p = ss.getSheetByName('Plan');
     if (p && p.getLastRow() > 1) {
@@ -174,13 +175,15 @@ function training_(sportId, sheetId, heute, morgen) {
       t.getRange(2, 1, t.getLastRow() - 1, 7).getValues().forEach(r => {
         const d = datum_(r[1]);
         if (!d || d < ab || d > tag) return;
-        const km = Number(r[6]) || 0, s = String(r[3] || '');
+        const km = Number(String(r[6]).replace(',', '.')) || 0, s = String(r[3] || '');
         if (/^Laufen/.test(s)) w.laufen += km;
         else if (/^Rad/.test(s)) w.rad += km;
         else if (/^Schwimmen/.test(s)) w.schwimmen += km;
       });
       out.woche = { laufen: runde_(w.laufen, 1), rad: runde_(w.rad, 0), schwimmen: Math.round(w.schwimmen * 1000) };
     }
+  } catch (err) {
+    out.hinweis = 'Tabelle: ' + String(err.message || err);   // Plan fehlt, Sportkalender springt ein
   }
   if (!plan.length && sportId) {
     const cal = CalendarApp.getCalendarById(sportId);

@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="mo-v9">
+<meta name="app-version" content="mo-v10">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Morgen</title>
 <script>
@@ -28,7 +28,7 @@ if(m){var f=function(){var t=document.getElementById('themecolor');if(t)t.setAtt
   --swim:#4F86B8; --swim-t:#E1ECF6; --swim-d:#2F5F8A; --swim-mu:#4A5F73;
   --kraft:#8C7BC2; --kraft-t:#ECE8F6; --kraft-d:#5E4E99; --kraft-mu:#5B5470;
   --mob:#C9718F; --mob-t:#F7E4EB; --mob-d:#9A4664; --mob-mu:#66404F;
-  --reg:#7A5A2E; --reg-t:#F6EFE4; --wel:#3D4A5C; --wel-t:#ECEFF3;
+  --reg:#5C3F14; --reg-t:#F3E4CC; --wel:#1F2D40; --wel-t:#DDE4ED;
   --warn-t:#FFF3C4; --warn:#6B5200; --bad-t:#F9E1DE; --bad:#A93226; --dot:#E06A55;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
   --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
@@ -42,7 +42,7 @@ if(m){var f=function(){var t=document.getElementById('themecolor');if(t)t.setAtt
   --swim:#6A9FCF; --swim-t:#182838; --swim-d:#B5D4F0; --swim-mu:#B3C6D8;
   --kraft:#A797DB; --kraft-t:#241F36; --kraft-d:#D6CCF7; --kraft-mu:#C6BEDF;
   --mob:#D98AA6; --mob-t:#331C25; --mob-d:#F7C9D8; --mob-mu:#DDB8C6;
-  --reg:#E6C79A; --reg-t:#2C2519; --wel:#C3CDDA; --wel-t:#232830;
+  --reg:#F0D4A8; --reg-t:#3A2F1F; --wel:#E3EAF3; --wel-t:#2F3A4A;
   --warn-t:#3A2E0E; --warn:#F6D98A; --bad-t:#3D1C19; --bad:#F2766A; --dot:#F2766A;
   color-scheme:dark;
 }}
@@ -110,12 +110,14 @@ a{color:inherit}
 .mail{display:flex;flex-direction:column;gap:2px;padding:14px 0 14px 14px;text-decoration:none;position:relative}
 .mail::before{content:'';position:absolute;left:0;top:21px;width:7px;height:7px;border-radius:50%;background:var(--dot)}
 .mail.gelesen::before{background:var(--fill)}
+.mail,.news{transition:opacity .12s}
+.mail:active,.news:active{opacity:.55}
 .mail .t{font-size:16px;font-weight:600}
 .mail .s{font-size:14px;color:var(--muted)}
 .empty{padding:14px 0;color:var(--muted);font-size:15px}
 .ev{display:grid;grid-template-columns:4px 56px minmax(0,1fr);gap:10px;align-items:center;padding:12px 0}
 .ev .bar{width:4px;height:28px;border-radius:2px;background:var(--e)}
-.ev .time{font-family:var(--round);font-weight:700;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--e) 72%,var(--fg))}
+.ev .time{font-family:var(--round);font-weight:700;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--e) 55%,var(--fg))}
 .ev .time.ganz{font-family:var(--font);font-size:13px}
 .ev .t{font-size:16px;min-width:0}
 .ev .o{font-size:13px;color:var(--muted)}

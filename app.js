@@ -46,7 +46,7 @@
   /* ---------- Bausteine ---------- */
   const SVG = {
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.5"/><path d="M20.5 3.5v5h-5"/></svg>',
-    sunrise: '<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="29" r="9" fill="#F6A54B"/><g stroke="#D9824F" stroke-width="3"><path d="M24 11v4M11.3 16.3l2.8 2.8M36.7 16.3l-2.8 2.8M7 29h4M37 29h4M5 39h38"/></g></svg>',
+    sunrise: '<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M15 28a9 9 0 0 1 18 0z" fill="#FF9446"/><path d="M36.3 25.8L39.3 25.3M33.6 20.0L35.9 18.0M29.3 16.7L30.6 14.0M24.0 15.5L24.0 12.5M18.7 16.7L17.4 14.0M14.4 20.0L12.1 18.0M11.7 25.8L8.7 25.3" stroke="#FF9446" stroke-width="2.6"/><path d="M7 32h34" stroke="currentColor" stroke-width="3"/></svg>',
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
@@ -128,11 +128,11 @@
   }
 
   function trainingTile(t, err) {
-    if (err || !t) return `<div class="card tile train"><span class="k">Training</span><span class="err">Plan nicht erreichbar.</span></div>`;
+    if (err || !t) return `<div class="card tile train"><span class="k">Training</span><span class="err">Plan nicht erreichbar.</span>${err ? `<span class="xs">${esc(err)}</span>` : ''}</div>`;
     const list = t.heute || [];
     const w = t.woche;
     const woche = w ? `<span class="xs">Woche: ${de(w.laufen)} km Lauf · ${de(w.rad, 0)} km Rad${w.schwimmen ? ' · ' + de(w.schwimmen, 0) + ' m' : ''}</span>` : '';
-    if (!list.length) return `<div class="card tile train"><span class="k"><span class="dot"></span>Training</span><span class="name">Ruhetag</span><span class="s">Nichts geplant</span>${woche}</div>`;
+    if (!list.length) return `<div class="card tile train"><span class="k"><span class="dot"></span>Training</span><span class="name">Ruhetag</span><span class="s">Nichts geplant</span>${woche}${t.hinweis ? `<span class="xs">${esc(t.hinweis)}</span>` : ''}</div>`;
     const first = list[0], k = sportKey(first.sport);
     const detail = [first.titel && first.titel !== first.sport ? first.titel : '', first.dauer ? first.dauer + ' min' : ''].filter(Boolean).join(', ');
     const more = list.slice(1).map(x => `<span style="${sportVars(sportKey(x.sport))}"><span class="dot"></span>${esc(x.sport)}${x.dauer ? ' · ' + x.dauer + ' min' : ''}</span>`).join('');
@@ -145,7 +145,10 @@
     </div>`;
   }
 
+  /* Versand- und Paketmails braucht man nie (zusätzlich zu den Regeln im Apps Script) */
+  const VERSAND = /(\bdpd\b|\bdhl\b|hermes|\bgls\b|\bups\b|vinted|paket|sendung|zustell|abholbereit|ist unterwegs|ausgeliefert|tracking|versand|versendet|zugestellt|lieferung)/i;
   function mailSection(ms, err) {
+    ms = (ms || []).filter(m => !VERSAND.test(m.von + ' ' + m.betreff));
     let body;
     if (err) body = `<div class="empty">Gmail nicht erreichbar.</div>`;
     else if (!ms || !ms.length) body = `<div class="empty">Nichts Dringendes. Gut so.</div>`;
@@ -183,8 +186,8 @@
     const block = (cls, icon, titel, xs) => `<div class="card newsbox ${cls}"><span class="nh">${icon}${titel}</span>${xs.length ? xs.map(item).join('') : '<div class="empty">Gerade nichts.</div>'}</div>`;
     if (err || !n) return `<section class="sec"><h2>Nachrichten</h2><div class="card list"><div class="empty">Gerade keine Nachrichten.</div></div></section>`;
     return `<section class="sec"><h2>Nachrichten</h2>
-      ${block('region', SVG.pin, 'Reutlingen &amp; Region', ok(n.region))}
-      ${block('welt', SVG.globe, 'Deutschland &amp; Welt', ok(n.welt))}</section>`;
+      ${block('welt', SVG.globe, 'Deutschland &amp; Welt', ok(n.welt))}
+      ${block('region', SVG.pin, 'Reutlingen &amp; Region', ok(n.region))}</section>`;
   }
 
   function setup() {
