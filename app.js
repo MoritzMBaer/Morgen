@@ -108,7 +108,7 @@
       <div class="top"><span class="lbl">${SVG.cal}Schicht heute</span><span class="pill">frei</span></div>
       <span class="big">Frei</span><span class="sub">Kein Dienst heute</span></section>`;
     const art = { tag: 'Tagdienst', nacht: 'Nachtdienst', springer: 'Springer', eintrag: s.kuerzel }[s.art] || s.kuerzel;
-    const zeit = s.ganztag ? 'ganztägig' : (s.art === 'nacht' ? hm(s.start) + '–' + hm(s.ende) : hShort(s.start) + '–' + hShort(s.ende) + ' Uhr');
+    const zeit = s.ganztag ? 'ganztägig' : hShort(s.start) + '–' + hShort(s.ende) + '\u00a0Uhr';
     const sub = s.vorbei ? 'Vorbei seit ' + hm(s.ende) + ' Uhr. Schlaf gut.' : [s.wache || (s.art === 'springer' ? 'Wache nach Einteilung' : ''), s.mit ? 'mit ' + s.mit : ''].filter(Boolean).join(' · ');
     const icon = s.art === 'nacht' ? SVG.moon : s.art === 'eintrag' ? SVG.cal : SVG.sun;
     const big = s.art === 'eintrag' ? esc(art) + (s.ganztag ? '' : ' · ' + zeit) : esc(art) + ' · ' + zeit;
@@ -130,7 +130,8 @@
   }
 
   /* „Regen ab 15 Uhr“ aus den Stundenwerten; ältere Apps-Script-Versionen liefern nur die Wahrscheinlichkeit */
-  function regenText(h) {
+  function regenText(h) { const r = regenRoh(h); return r ? ', <span class="nw">' + r.slice(2) + '</span>' : ''; }
+  function regenRoh(h) {
     if (!('regenAb' in h)) return h.regen != null ? ', Regen ' + h.regen + '\u00a0%' : '';
     if (h.regenAb == null) return ', bleibt trocken';
     if (h.regenJetzt) return h.regenBis != null ? ', Regen bis ' + h.regenBis + '\u00a0Uhr' : ', Regen bis abends';
@@ -141,9 +142,7 @@
   function trainingTile(t, err) {
     if (err || !t) return `<div class="card tile train"><span class="k">Training</span><span class="err">Plan nicht erreichbar.</span>${err ? `<span class="xs">${esc(err)}</span>` : ''}</div>`;
     const list = t.heute || [];
-    const w = t.woche;
-    const woche = w ? `<span class="xs">Woche: ${de(w.laufen)} km Lauf · ${de(w.rad, 0)} km Rad${w.schwimmen ? ' · ' + de(w.schwimmen, 0) + ' m' : ''}</span>` : '';
-    if (!list.length) return `<a class="card tile train link" href="${TRI_URL}"><span class="k"><span class="dot"></span>Training${SVG.chev}</span><span class="name">Ruhetag</span><span class="s">Nichts geplant</span>${woche}${t.hinweis ? `<span class="xs">${esc(t.hinweis)}</span>` : ''}</a>`;
+    if (!list.length) return `<a class="card tile train link" href="${TRI_URL}"><span class="k"><span class="dot"></span>Training${SVG.chev}</span><span class="name">Ruhetag</span><span class="s">Nichts geplant</span>${t.hinweis ? `<span class="xs">${esc(t.hinweis)}</span>` : ''}</a>`;
     const first = list[0], k = sportKey(first.sport);
     const detail = [first.titel && first.titel !== first.sport ? first.titel : '', first.dauer ? first.dauer + ' min' : ''].filter(Boolean).join(', ');
     const more = list.slice(1).map(x => `<span style="${sportVars(sportKey(x.sport))}"><span class="dot"></span>${esc(x.sport)}${x.dauer ? ' · ' + x.dauer + ' min' : ''}</span>`).join('');
@@ -152,7 +151,6 @@
       <span class="name">${esc(first.sport)}</span>
       ${detail ? `<span class="s">${esc(detail)}</span>` : ''}
       ${more ? `<div class="more">${more}</div>` : ''}
-      ${woche}
     </a>`;
   }
 
