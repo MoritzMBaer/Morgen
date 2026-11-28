@@ -167,10 +167,9 @@
   function eventsSection(d) {
     const now = new Date(), nowHM = pad(now.getHours()) + ':' + pad(now.getMinutes());
     const offen = e => e.ganztag || !e.ende || e.ende > nowHM || e.ende < e.start;
-    const mine = (d.termine || []).filter(offen), hers = (d.alessia || []).filter(offen);
+    const mine = (d.termine || []).filter(offen);
     let body = d.fehler && d.fehler.termine ? `<div class="empty">Kalender nicht erreichbar.</div>`
       : mine.length ? mine.map(evRow).join('') : `<div class="empty">Keine Termine mehr heute.</div>`;
-    if (hers.length) body += `<div class="ale"><span class="lbl">Alessia</span>${hers.map(evRow).join('')}</div>`;
     return `<section class="sec"><h2>Termine heute</h2><div class="card list">${body}</div></section>`;
   }
 

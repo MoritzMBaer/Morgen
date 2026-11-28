@@ -12,7 +12,6 @@ Web-App auf GitHub Pages, die Daten kommen von einem Google Apps Script.
 3. **Skripteigenschaften** (Projekteinstellungen → Skripteigenschaften):
    - `DRK_KALENDER` – ID des Dienstkalenders
    - `SPORT_KALENDER` – ID des Sportkalenders
-   - `ALESSIA_KALENDER` – ID oder Name (Standard: „Alessia“)
    - `TRI_SHEET_ID` – ID der Triathlon-Tabelle (Tabs „Plan“ und „Trainings“)
    - optional `GEA_FEED` – eigene RSS-Adresse für Regionalnachrichten
    `testMorgen` ausführen und im Protokoll prüfen, ob alles ankommt.

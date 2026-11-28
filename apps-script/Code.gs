@@ -2,14 +2,13 @@
  * Morgen – Backend für die Morgen-App (GitHub Pages).
  *
  * Liefert mit einer einzigen Anfrage alles für den Morgen: Schicht, Wetter, Training,
- * wichtige Mails, Termine (eigene und Alessia) und Nachrichten.
+ * wichtige Mails, Termine und Nachrichten.
  *
  * Geheimes und Persönliches liegt nur in den Skript-Eigenschaften
  * (Projekteinstellungen → Skripteigenschaften), nie im Repo (es ist öffentlich):
  *   APP_KEY           Schlüssel der App (Funktion appSchluesselErzeugen einmal ausführen)
  *   DRK_KALENDER      Kalender-ID „DRK Reutlingen“
  *   SPORT_KALENDER    Kalender-ID „Sport“ (wird bei Terminen ausgelassen)
- *   ALESSIA_KALENDER  Kalender-ID oder Name des Kalenders „Alessia“ (Vorgabe: Name „Alessia“)
  *   TRI_SHEET_ID      ID des Triathlon-Sheets (für Trainingsdetails und Wochenkilometer)
  *   GEA_FEED          optional: eigene RSS-Adresse für den GEA (sonst Google News für gea.de)
  *
@@ -22,7 +21,7 @@ const ORT = { name: 'Reutlingen', lat: 48.4914, lon: 9.2043 };
 
 const WACHEN = { '1': 'Wache Reutlingen', '2': 'Wache Bad Urach', '3': 'Wache Münsingen', '4': 'Wache Engstingen' };
 
-/* Kalender, die nie bei „Termine“ auftauchen (zusätzlich zu DRK, Sport, Alessia) */
+/* Kalender, die nie bei „Termine“ auftauchen (zusätzlich zu DRK und Sport) */
 const TERMINE_OHNE = [/kalenderwoche/i, /weeknum/i];
 
 /* Google-Kalenderfarben (colorId des Termins) */
@@ -76,7 +75,6 @@ function morgen_() {
   teil('training', () => training_(p.getProperty('SPORT_KALENDER'), p.getProperty('TRI_SHEET_ID'), heute, morgen));
   teil('mails', () => mails_());
   teil('termine', () => termine_(p, heute, morgen));
-  teil('alessia', () => alessia_(p.getProperty('ALESSIA_KALENDER') || 'Alessia', heute, morgen));
   teil('nachrichten', () => nachrichten_(p.getProperty('GEA_FEED')));
   return out;
 }
@@ -229,8 +227,6 @@ function anzeigeName_(von) {
 
 function termine_(p, heute, morgen) {
   const weg = [p.getProperty('DRK_KALENDER'), p.getProperty('SPORT_KALENDER')].filter(Boolean);
-  const alessia = alessiaKalender_(p.getProperty('ALESSIA_KALENDER') || 'Alessia');
-  if (alessia) weg.push(alessia.getId());
   const out = [];
   CalendarApp.getAllCalendars().forEach(cal => {
     if (cal.isHidden() || weg.indexOf(cal.getId()) >= 0) return;
@@ -238,18 +234,6 @@ function termine_(p, heute, morgen) {
     cal.getEvents(heute, morgen).forEach(ev => out.push(termin_(ev, cal)));
   });
   return sortiert_(out);
-}
-
-function alessia_(wer, heute, morgen) {
-  const cal = alessiaKalender_(wer);
-  if (!cal) throw new Error('Kalender „Alessia“ nicht gefunden');
-  return sortiert_(cal.getEvents(heute, morgen).map(ev => termin_(ev, cal)));
-}
-
-function alessiaKalender_(wer) {
-  if (/@/.test(wer)) return CalendarApp.getCalendarById(wer);
-  const c = CalendarApp.getCalendarsByName(wer);
-  return c && c.length ? c[0] : null;
 }
 
 function termin_(ev, cal) {

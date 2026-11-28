@@ -4,7 +4,7 @@ Morgen-Übersicht als Web-App (GitHub Pages) mit Google-Apps-Script-Backend, auf
 
 ## Aufbau
 - `index.html` (Styles, Farb-Tokens hell/dunkel), `app.js` (Darstellung), `sw.js` (Offline), `manifest.webmanifest`, `icons/`.
-- `apps-script/Code.gs` + `appsscript.json`: eine Aktion `morgen`, liefert `{stand, datum, fehler, schicht, wetter, training, mails, termine, alessia, nachrichten}`. Jeder Teil hat einen eigenen try; Fehler landen in `fehler.<teil>`, der Rest wird trotzdem angezeigt.
+- `apps-script/Code.gs` + `appsscript.json`: eine Aktion `morgen`, liefert `{stand, datum, fehler, schicht, wetter, training, mails, termine, nachrichten}`. Jeder Teil hat einen eigenen try; Fehler landen in `fehler.<teil>`, der Rest wird trotzdem angezeigt.
 - Kalender-IDs, Sheet-ID und App-Schlüssel stehen nur in den Skripteigenschaften.
 
 ## Regeln
@@ -18,6 +18,6 @@ Morgen-Übersicht als Web-App (GitHub Pages) mit Google-Apps-Script-Backend, auf
 - Grauer Grund, weiße Karten (Radius 20), Farbe sparsam.
 - Schicht: immer einheitlich Schiefer (#2B3440), keine Kalenderfarben, damit nichts mit den Sportfarben kollidiert. Kein „nächster Dienst“. Wache aus der Ziffer nach dem Kürzel: 1 Reutlingen, 2 Bad Urach, 3 Münsingen, 4 Engstingen.
 - Training: Karte in der Sportfarbe der Triathlon-App (Laufen grün, Rad orange, Schwimmen blau, Kraft lila, Stabi rosa).
-- Termine: nur heute, nur noch nicht vorbei, Farbbalken in der Termin-/Kalenderfarbe. Sport- und DRK-Kalender werden hier nicht gezeigt (stehen oben). Alessias Termine als kleiner, abgesetzter Streifen unten in derselben Karte, ausgeblendet wenn leer.
+- Termine: nur heute, nur noch nicht vorbei, Farbbalken in der Termin-/Kalenderfarbe. Sport- und DRK-Kalender werden hier nicht gezeigt (stehen oben).
 - Nachrichten: „Reutlingen & Region“ (GEA) und „Deutschland & Welt“ (tagesschau, ZEIT).
 - Kein TMS.

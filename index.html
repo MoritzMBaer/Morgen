@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="mo-v1">
+<meta name="app-version" content="mo-v2">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Morgen</title>
 <script>
@@ -29,7 +29,6 @@ if(m){var f=function(){var t=document.getElementById('themecolor');if(t)t.setAtt
   --kraft:#8C7BC2; --kraft-t:#ECE8F6; --kraft-d:#5E4E99; --kraft-mu:#5B5470;
   --mob:#C9718F; --mob-t:#F7E4EB; --mob-d:#9A4664; --mob-mu:#66404F;
   --warn-t:#FFF3C4; --warn:#6B5200; --bad-t:#F9E1DE; --bad:#A93226; --dot:#E06A55;
-  --ale-t:#FAF5F7; --ale-line:#EFE3E8; --ale:#8A4A62;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
   --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   color-scheme:light;
@@ -43,7 +42,6 @@ if(m){var f=function(){var t=document.getElementById('themecolor');if(t)t.setAtt
   --kraft:#A797DB; --kraft-t:#241F36; --kraft-d:#D6CCF7; --kraft-mu:#C6BEDF;
   --mob:#D98AA6; --mob-t:#331C25; --mob-d:#F7C9D8; --mob-mu:#DDB8C6;
   --warn-t:#3A2E0E; --warn:#F6D98A; --bad-t:#3D1C19; --bad:#F2766A; --dot:#F2766A;
-  --ale-t:#2A1E23; --ale-line:#3D2A32; --ale:#F2B6CB;
   color-scheme:dark;
 }}
 *{box-sizing:border-box}
@@ -119,12 +117,6 @@ a{color:inherit}
 .ev .time.ganz{font-family:var(--font);font-size:13px}
 .ev .t{font-size:16px;min-width:0}
 .ev .o{font-size:13px;color:var(--muted)}
-.ale{margin:0 -16px;padding:10px 16px 12px;background:var(--ale-t);border-top:1px solid var(--ale-line)!important;border-radius:0 0 20px 20px;display:flex;flex-direction:column;gap:2px}
-.ale .lbl{font-size:12px;font-weight:700;color:var(--ale);text-transform:uppercase;letter-spacing:.05em}
-.ale .ev{padding:6px 0}
-.ale .ev .bar{height:20px}
-.ale .ev .time{font-size:14px}
-.ale .ev .t{font-size:15px;color:var(--fg-2)}
 .grp{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:12px}
 .list > .grp + *{border-top:0}
 .news{display:flex;flex-direction:column;gap:2px;padding:10px 0 12px;text-decoration:none}
