@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="mo-v2">
+<meta name="app-version" content="mo-v3">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Morgen</title>
 <script>
@@ -28,6 +28,7 @@ if(m){var f=function(){var t=document.getElementById('themecolor');if(t)t.setAtt
   --swim:#4F86B8; --swim-t:#E1ECF6; --swim-d:#2F5F8A; --swim-mu:#4A5F73;
   --kraft:#8C7BC2; --kraft-t:#ECE8F6; --kraft-d:#5E4E99; --kraft-mu:#5B5470;
   --mob:#C9718F; --mob-t:#F7E4EB; --mob-d:#9A4664; --mob-mu:#66404F;
+  --reg:#7A5A2E; --reg-t:#F6EFE4; --wel:#3D4A5C; --wel-t:#ECEFF3;
   --warn-t:#FFF3C4; --warn:#6B5200; --bad-t:#F9E1DE; --bad:#A93226; --dot:#E06A55;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;
   --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
@@ -41,6 +42,7 @@ if(m){var f=function(){var t=document.getElementById('themecolor');if(t)t.setAtt
   --swim:#6A9FCF; --swim-t:#182838; --swim-d:#B5D4F0; --swim-mu:#B3C6D8;
   --kraft:#A797DB; --kraft-t:#241F36; --kraft-d:#D6CCF7; --kraft-mu:#C6BEDF;
   --mob:#D98AA6; --mob-t:#331C25; --mob-d:#F7C9D8; --mob-mu:#DDB8C6;
+  --reg:#E6C79A; --reg-t:#2C2519; --wel:#C3CDDA; --wel-t:#232830;
   --warn-t:#3A2E0E; --warn:#F6D98A; --bad-t:#3D1C19; --bad:#F2766A; --dot:#F2766A;
   color-scheme:dark;
 }}
@@ -117,6 +119,13 @@ a{color:inherit}
 .ev .time.ganz{font-family:var(--font);font-size:13px}
 .ev .t{font-size:16px;min-width:0}
 .ev .o{font-size:13px;color:var(--muted)}
+.newsbox{padding:0 16px 2px;display:flex;flex-direction:column}
+.newsbox + .newsbox{margin-top:6px}
+.newsbox > .news + .news{border-top:1px solid var(--line)}
+.nh{display:flex;align-items:center;gap:8px;margin:0 -16px;padding:12px 16px 10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:20px 20px 0 0;color:var(--nh);background:var(--nh-t)}
+.nh svg{width:16px;height:16px;flex:none}
+.newsbox.region{--nh:var(--reg);--nh-t:var(--reg-t)}
+.newsbox.welt{--nh:var(--wel);--nh-t:var(--wel-t)}
 .grp{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding-top:12px}
 .list > .grp + *{border-top:0}
 .news{display:flex;flex-direction:column;gap:2px;padding:10px 0 12px;text-decoration:none}

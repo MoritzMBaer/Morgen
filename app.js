@@ -49,6 +49,8 @@
     sunrise: '<svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="29" r="9" fill="#F6A54B"/><g stroke="#D9824F" stroke-width="3"><path d="M24 11v4M11.3 16.3l2.8 2.8M36.7 16.3l-2.8 2.8M7 29h4M37 29h4M5 39h38"/></g></svg>',
     sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>',
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>'
   };
 
@@ -173,13 +175,16 @@
     return `<section class="sec"><h2>Termine heute</h2><div class="card list">${body}</div></section>`;
   }
 
+  /* Traueranzeigen, Nachrufe u. Ä. nie zeigen (zusätzlich zum Filter im Apps Script) */
+  const TRAUER = /(trauer|todesanzeige|nachruf|gedenk|verstorben|beerdigung|beisetzung|kondolenz|in memoriam)/i;
   function newsSection(n, err) {
-    if (err || !n) return `<section class="sec"><h2>Nachrichten</h2><div class="card list"><div class="empty">Gerade keine Nachrichten.</div></div></section>`;
     const item = x => `<a class="news" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="t">${esc(x.titel)}</span><span class="s">${esc(x.quelle)}</span></a>`;
-    let body = '';
-    if (n.region && n.region.length) body += `<span class="grp">Reutlingen &amp; Region</span>` + n.region.map(item).join('');
-    if (n.welt && n.welt.length) body += `<span class="grp">Deutschland &amp; Welt</span>` + n.welt.map(item).join('');
-    return `<section class="sec"><h2>Nachrichten</h2><div class="card list" style="padding-bottom:2px">${body || '<div class="empty">Gerade keine Nachrichten.</div>'}</div></section>`;
+    const ok = xs => (xs || []).filter(x => !TRAUER.test(x.titel + ' ' + x.url));
+    const block = (cls, icon, titel, xs) => `<div class="card newsbox ${cls}"><span class="nh">${icon}${titel}</span>${xs.length ? xs.map(item).join('') : '<div class="empty">Gerade nichts.</div>'}</div>`;
+    if (err || !n) return `<section class="sec"><h2>Nachrichten</h2><div class="card list"><div class="empty">Gerade keine Nachrichten.</div></div></section>`;
+    return `<section class="sec"><h2>Nachrichten</h2>
+      ${block('region', SVG.pin, 'Reutlingen &amp; Region', ok(n.region))}
+      ${block('welt', SVG.globe, 'Deutschland &amp; Welt', ok(n.welt))}</section>`;
   }
 
   function setup() {
