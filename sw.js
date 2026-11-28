@@ -2,7 +2,7 @@
    Eine verspätete Antwort aus dem Netz landet trotzdem im Zwischenspeicher. Daten (Apps Script) laufen nie über den Cache;
    den letzten Stand der Daten hält app.js selbst im localStorage.
    Abrufe tragen ?v=<Version>, weil GitHub Pages Dateien sonst bis zu 10 min im CDN hält. */
-const CACHE = 'mo-v7';
+const CACHE = 'mo-v8';
 const FILES = ['./', './index.html', './app.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png'];
 const WAIT = 3000;
 const bust = u => { const x = new URL(u, location.href); x.searchParams.set('v', CACHE); return x.href; };
