@@ -20,4 +20,8 @@ Morgen-Übersicht als Web-App (GitHub Pages) mit Google-Apps-Script-Backend, auf
 - Training: Karte in der Sportfarbe der Triathlon-App (Laufen grün, Rad orange, Schwimmen blau, Kraft lila, Stabi rosa).
 - Termine: nur heute, nur noch nicht vorbei, Farbbalken in der Termin-/Kalenderfarbe. Sport- und DRK-Kalender werden hier nicht gezeigt (stehen oben).
 - Nachrichten: „Reutlingen & Region“ (GEA) und „Deutschland & Welt“ (tagesschau, ZEIT).
+- Wetter: Regen als Uhrzeit („Regen 15–18 Uhr“, „bleibt trocken“) aus den Stundenwerten von Open-Meteo.
+- Trainingskarte führt zur Triathlon-App (`#heute`).
+- Leere Abschnitte (keine Mails, keine Termine) nur als kleine Zeile, keine ganze Karte.
+- Aktualisieren: Pfeil oben rechts oder nach unten ziehen.
 - Kein TMS.

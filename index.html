@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="mo-v10">
+<meta name="app-version" content="mo-v11">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Morgen</title>
 <script>
@@ -70,6 +70,14 @@ a{color:inherit}
 .stamp{font-size:12px;color:var(--muted);padding:0 4px;margin-top:-16px}
 
 .card{background:var(--card);border-radius:20px}
+a.card{text-decoration:none;color:inherit;transition:opacity .12s}
+a.card:active{opacity:.7}
+.chev{width:14px!important;height:14px!important;margin-left:auto;opacity:.6}
+.mini{display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:15px;color:var(--muted)}
+.mini svg{width:18px;height:18px;flex:none}
+.ptr{position:fixed;z-index:40;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);width:32px;height:32px;margin-top:0;border-radius:50%;background:var(--card);color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;opacity:0;transform:translate(-50%,0);transition:opacity .15s,color .15s;pointer-events:none}
+.ptr svg{width:18px;height:18px}
+.ptr.bereit{color:var(--fg)}
 .err{font-size:14px;color:var(--muted)}
 
 /* Schicht */
@@ -147,6 +155,7 @@ a{color:inherit}
 </head>
 <body>
 <div class="statusbg" aria-hidden="true"></div>
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6l2.5 2.5"/><path d="M20.5 3.5v5h-5"/></svg></div>
 <main class="app" id="app" aria-live="polite"></main>
 <script src="app.js"></script>
 <script>

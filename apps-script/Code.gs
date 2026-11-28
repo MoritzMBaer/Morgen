@@ -122,6 +122,7 @@ function wetter_() {
     const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + ORT.lat + '&longitude=' + ORT.lon +
       '&current=temperature_2m,weather_code' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_gusts_10m_max' +
+      '&hourly=precipitation_probability,precipitation' +
       '&timezone=Europe%2FBerlin&forecast_days=2';
     const d = JSON.parse(UrlFetchApp.fetch(url, { muteHttpExceptions: false }).getContentText());
     const t = i => ({
@@ -135,8 +136,25 @@ function wetter_() {
     const h = t(0);
     h.jetzt = Math.round(d.current.temperature_2m);
     h.warnung = warnung_(h);
+    Object.assign(h, regenZeit_(d.hourly));
     return { ort: ORT.name, heute: h, morgen: t(1) };
   });
+}
+
+/* Wann es heute (ab jetzt) regnet: erste und letzte nasse Stunde des ersten Regenblocks */
+function regenZeit_(hr) {
+  if (!hr || !hr.time) return {};
+  const tag = fmt_(new Date(), 'yyyy-MM-dd'), std = Number(fmt_(new Date(), 'H'));
+  let ab = null, bis = null;
+  for (let i = 0; i < hr.time.length; i++) {
+    if (hr.time[i].slice(0, 10) !== tag) continue;
+    const h = Number(hr.time[i].slice(11, 13));
+    if (h < std) continue;
+    const nass = (hr.precipitation_probability[i] || 0) >= 50 || (hr.precipitation[i] || 0) >= 0.3;
+    if (nass && ab === null) ab = h;
+    else if (!nass && ab !== null) { bis = h; break; }
+  }
+  return ab === null ? { regenAb: null } : { regenAb: ab, regenBis: bis, regenJetzt: ab === std };
 }
 
 function warnung_(w) {

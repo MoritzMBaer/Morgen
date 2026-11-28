@@ -51,6 +51,8 @@
     moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
     globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+    chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>'
   };
 
@@ -121,28 +123,37 @@
     return `<div class="card tile">
       <span class="k">${wxIcon(h.code)}Wetter</span>
       <span class="temp">${h.max}°<small> / ${h.min}°</small></span>
-      <span class="s">${esc(wxText(h.code))}${h.regen != null ? ', Regen ' + h.regen + '\u00a0%' : ''}</span>
+      <span class="s">${esc(wxText(h.code))}${regenText(h)}</span>
       ${h.warnung ? `<span class="chip">${esc(h.warnung)}</span>` : ''}
       ${m ? `<span class="xs">Morgen ${m.max}° / ${m.min}°, ${esc(wxText(m.code))}</span>` : ''}
     </div>`;
   }
 
+  /* „Regen ab 15 Uhr“ aus den Stundenwerten; ältere Apps-Script-Versionen liefern nur die Wahrscheinlichkeit */
+  function regenText(h) {
+    if (!('regenAb' in h)) return h.regen != null ? ', Regen ' + h.regen + '\u00a0%' : '';
+    if (h.regenAb == null) return ', bleibt trocken';
+    if (h.regenJetzt) return h.regenBis != null ? ', Regen bis ' + h.regenBis + '\u00a0Uhr' : ', Regen bis abends';
+    return h.regenBis != null ? ', Regen ' + h.regenAb + '–' + h.regenBis + '\u00a0Uhr' : ', Regen ab ' + h.regenAb + '\u00a0Uhr';
+  }
+
+  const TRI_URL = 'https://moritzmbaer.github.io/Triathlon/#heute';
   function trainingTile(t, err) {
     if (err || !t) return `<div class="card tile train"><span class="k">Training</span><span class="err">Plan nicht erreichbar.</span>${err ? `<span class="xs">${esc(err)}</span>` : ''}</div>`;
     const list = t.heute || [];
     const w = t.woche;
     const woche = w ? `<span class="xs">Woche: ${de(w.laufen)} km Lauf · ${de(w.rad, 0)} km Rad${w.schwimmen ? ' · ' + de(w.schwimmen, 0) + ' m' : ''}</span>` : '';
-    if (!list.length) return `<div class="card tile train"><span class="k"><span class="dot"></span>Training</span><span class="name">Ruhetag</span><span class="s">Nichts geplant</span>${woche}${t.hinweis ? `<span class="xs">${esc(t.hinweis)}</span>` : ''}</div>`;
+    if (!list.length) return `<a class="card tile train link" href="${TRI_URL}"><span class="k"><span class="dot"></span>Training${SVG.chev}</span><span class="name">Ruhetag</span><span class="s">Nichts geplant</span>${woche}${t.hinweis ? `<span class="xs">${esc(t.hinweis)}</span>` : ''}</a>`;
     const first = list[0], k = sportKey(first.sport);
     const detail = [first.titel && first.titel !== first.sport ? first.titel : '', first.dauer ? first.dauer + ' min' : ''].filter(Boolean).join(', ');
     const more = list.slice(1).map(x => `<span style="${sportVars(sportKey(x.sport))}"><span class="dot"></span>${esc(x.sport)}${x.dauer ? ' · ' + x.dauer + ' min' : ''}</span>`).join('');
-    return `<div class="card tile train" style="${sportVars(k)}">
-      <span class="k"><span class="dot"></span>Training</span>
+    return `<a class="card tile train link" href="${TRI_URL}" style="${sportVars(k)}">
+      <span class="k"><span class="dot"></span>Training${SVG.chev}</span>
       <span class="name">${esc(first.sport)}</span>
       ${detail ? `<span class="s">${esc(detail)}</span>` : ''}
       ${more ? `<div class="more">${more}</div>` : ''}
       ${woche}
-    </div>`;
+    </a>`;
   }
 
   /* Versand- und Paketmails braucht man nie (zusätzlich zu den Regeln im Apps Script) */
@@ -151,7 +162,7 @@
     ms = (ms || []).filter(m => !VERSAND.test(m.von + ' ' + m.betreff));
     let body;
     if (err) body = `<div class="empty">Gmail nicht erreichbar.</div>`;
-    else if (!ms || !ms.length) body = `<div class="empty">Nichts Dringendes. Gut so.</div>`;
+    else if (!ms.length) return `<div class="card mini">${SVG.mail}<span>Keine Mail braucht dich gerade</span></div>`;
     else body = ms.map(m => `<a class="mail${m.ungelesen ? '' : ' gelesen'}" href="https://mail.google.com/mail/u/0/#inbox/${esc(m.id)}" target="_blank" rel="noopener">
         <span class="t">${esc(m.betreff)}</span><span class="s">${esc(m.von)}${m.datum ? ' · ' + esc(when(m.datum)) : ''}</span></a>`).join('');
     return `<section class="sec"><h2>Braucht dich${ms && ms.length ? ` <span class="count">${ms.length}</span>` : ''}</h2><div class="card list">${body}</div></section>`;
@@ -173,6 +184,7 @@
     const now = new Date(), nowHM = pad(now.getHours()) + ':' + pad(now.getMinutes());
     const offen = e => e.ganztag || !e.ende || e.ende > nowHM || e.ende < e.start;
     const mine = (d.termine || []).filter(offen);
+    if (!(d.fehler && d.fehler.termine) && !mine.length) return `<div class="card mini">${SVG.cal}<span>Keine Termine mehr heute</span></div>`;
     let body = d.fehler && d.fehler.termine ? `<div class="empty">Kalender nicht erreichbar.</div>`
       : mine.length ? mine.map(evRow).join('') : `<div class="empty">Keine Termine mehr heute.</div>`;
     return `<section class="sec"><h2>Termine heute</h2><div class="card list">${body}</div></section>`;
@@ -230,6 +242,24 @@
       state.cfg = { url, key }; ls.set('mo:cfg', state.cfg); state.editCfg = false; load();
     };
   }
+
+  /* ---------- Zum Aktualisieren nach unten ziehen ---------- */
+  (function pullToRefresh() {
+    const ptr = document.getElementById('ptr');
+    const GRENZE = 70;
+    let y0 = null, dy = 0;
+    const zeigen = d => {
+      ptr.style.opacity = Math.min(1, d / GRENZE);
+      ptr.style.transform = 'translate(-50%,' + Math.min(d, GRENZE) * 0.6 + 'px) rotate(' + d * 3 + 'deg)';
+      ptr.classList.toggle('bereit', d >= GRENZE);
+    };
+    window.addEventListener('touchstart', e => { y0 = (window.scrollY <= 0 && !state.loading && state.cfg && !state.editCfg) ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+    window.addEventListener('touchmove', e => { if (y0 == null) return; dy = e.touches[0].clientY - y0; if (dy > 0) zeigen(dy); }, { passive: true });
+    window.addEventListener('touchend', () => {
+      if (y0 != null && dy >= GRENZE) { if (navigator.vibrate) navigator.vibrate(10); load(); }
+      y0 = null; dy = 0; ptr.style.opacity = 0; ptr.style.transform = 'translate(-50%,0)'; ptr.classList.remove('bereit');
+    }, { passive: true });
+  })();
 
   /* ---------- Start ---------- */
   render();
