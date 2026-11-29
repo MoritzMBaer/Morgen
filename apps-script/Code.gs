@@ -37,6 +37,7 @@ const NEWS = {
   ],
   region: { quelle: 'GEA', google: 'https://news.google.com/rss/search?q=site:gea.de+when:2d&hl=de&gl=DE&ceid=DE:de' },
   welt_max: 4,
+  live: /(live-?stream|live-?blog|live-?ticker|\blive\b)/i,  // Livestreams/Liveblogs nicht zeigen
   trauer: /(trauer|todesanzeige|nachruf|gedenk|verstorben|beerdigung|beisetzung|kondolenz|in memoriam)/i,  // nie zeigen
   region_max: 3
 };
@@ -87,10 +88,12 @@ function schicht_(id, jetzt, heute, morgen) {
   if (!cal) throw new Error('DRK_KALENDER fehlt');
   const evs = cal.getEvents(tagStart_(heute, -1), morgen)
     .filter(ev => ev.getEndTime() > heute && ev.getStartTime() < morgen)
+    /* Ein Nachtdienst von gestern, der heute früh schon zu Ende ist, zählt nicht als Schicht heute */
+    .filter(ev => ev.getStartTime() >= heute || ev.getEndTime() > jetzt)
     .sort((a, b) => a.getStartTime() - b.getStartTime());
   if (!evs.length) return { art: 'frei' };
 
-  /* Laufender oder kommender Dienst zuerst; ein heute früh beendeter Nachtdienst nur, wenn sonst nichts ist */
+  /* Laufender oder kommender Dienst zuerst */
   const offen = evs.filter(ev => ev.getEndTime() > jetzt);
   const dienste = offen.filter(ev => !ev.isAllDayEvent() || /^SP/i.test(ev.getTitle().trim()));
   const ev = dienste[0] || offen[0] || evs[evs.length - 1];
@@ -280,11 +283,11 @@ function nachrichten_(geaFeed) {
   return zwischenspeicher_('news', 30 * 60, () => {
     const welt = [];
     const listen = NEWS.welt.map(f => { try { return feed_(f.url, f.quelle); } catch (e) { return []; } });
-    listen.forEach((l, i) => { listen[i] = l.filter(x => !NEWS.trauer.test(x.titel + ' ' + x.url)); });
+    listen.forEach((l, i) => { listen[i] = l.filter(x => !NEWS.trauer.test(x.titel + ' ' + x.url) && !NEWS.live.test(x.titel + ' ' + x.url)); });
     for (let i = 0; welt.length < NEWS.welt_max && i < 10; i++) listen.forEach(l => { if (l[i] && welt.length < NEWS.welt_max) welt.push(l[i]); });
     let region = [];
     try { region = feed_(geaFeed || NEWS.region.google, NEWS.region.quelle); } catch (e) { /* leer lassen */ }
-    region = region.filter(x => !/(polizei|unfall|festgenommen|tot\b|leiche|prozess|gericht)/i.test(x.titel) && !NEWS.trauer.test(x.titel + ' ' + x.url)).slice(0, NEWS.region_max);
+    region = region.filter(x => !/(polizei|unfall|festgenommen|tot\b|leiche|prozess|gericht)/i.test(x.titel) && !NEWS.trauer.test(x.titel + ' ' + x.url) && !NEWS.live.test(x.titel + ' ' + x.url)).slice(0, NEWS.region_max);
     return { region, welt };
   });
 }

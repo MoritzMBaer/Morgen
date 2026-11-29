@@ -104,6 +104,7 @@
 
   function shiftCard(s, err) {
     if (err) return `<section class="card shift frei" aria-label="Schicht"><span class="lbl">Schicht heute</span><span class="err">Dienstkalender nicht erreichbar.</span></section>`;
+    if (s && s.vorbei && s.art === 'nacht') s = null;  // Nachtdienst von gestern, heute früh schon vorbei
     if (!s || s.art === 'frei') return `<section class="card shift frei" aria-label="Schicht">
       <div class="top"><span class="lbl">${SVG.cal}Schicht heute</span><span class="pill">frei</span></div>
       <span class="big">Frei</span><span class="sub">Kein Dienst heute</span></section>`;
@@ -189,10 +190,11 @@
   }
 
   /* Traueranzeigen, Nachrufe u. Ä. nie zeigen (zusätzlich zum Filter im Apps Script) */
+  const LIVE = /(live-?stream|live-?blog|live-?ticker|\blive\b)/i;  // Livestreams/Liveblogs nicht zeigen
   const TRAUER = /(trauer|todesanzeige|nachruf|gedenk|verstorben|beerdigung|beisetzung|kondolenz|in memoriam)/i;
   function newsSection(n, err) {
     const item = x => `<a class="news" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="t">${esc(x.titel)}</span><span class="s">${esc(x.quelle)}</span></a>`;
-    const ok = xs => (xs || []).filter(x => !TRAUER.test(x.titel + ' ' + x.url));
+    const ok = xs => (xs || []).filter(x => !TRAUER.test(x.titel + ' ' + x.url) && !LIVE.test(x.titel + ' ' + x.url));
     const block = (cls, icon, titel, xs) => `<div class="card newsbox ${cls}"><span class="nh">${icon}${titel}</span>${xs.length ? xs.map(item).join('') : '<div class="empty">Gerade nichts.</div>'}</div>`;
     if (err || !n) return `<section class="sec"><h2>Nachrichten</h2><div class="card list"><div class="empty">Gerade keine Nachrichten.</div></div></section>`;
     return `<section class="sec"><h2>Nachrichten</h2>
